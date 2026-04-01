@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+body { font-family: Arial; padding: 15px; }
+input, select, button { width: 100%; padding: 10px; margin: 8px 0; }
+canvas { border:1px solid #000; width:100%; height:200px; touch-action:none; }
+button { background:#28a745; color:white; border:none; }
+</style>
+</head>
+<body>
+
+<h2>ADYCA - Control Envases</h2>
+
+<input type="text" id="cliente" placeholder="Cliente">
+
+<select id="tipo">
+  <option>Entrega</option>
+  <option>Recuperación</option>
+</select>
+
+<select id="envase">
+  <option>20L</option>
+  <option>25L</option>
+</select>
+
+<input type="number" id="cantidad" placeholder="Cantidad">
+
+<input type="text" id="chofer" placeholder="Chofer">
+
+<canvas id="firma"></canvas>
+
+<button onclick="guardar()">Guardar</button>
+
+<script>
+let canvas = document.getElementById("firma");
+let ctx = canvas.getContext("2d");
+let dibujando = false;
+
+canvas.width = canvas.offsetWidth;
+canvas.height = canvas.offsetHeight;
+
+canvas.addEventListener("touchstart", ()=>dibujando=true);
+canvas.addEventListener("touchend", ()=>{dibujando=false; ctx.beginPath();});
+canvas.addEventListener("touchmove", function(e){
+  let rect = canvas.getBoundingClientRect();
+  let t = e.touches[0];
+  let x = t.clientX - rect.left;
+  let y = t.clientY - rect.top;
+
+  ctx.lineWidth=2;
+  ctx.lineCap="round";
+  ctx.lineTo(x,y);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(x,y);
+});
+
+function guardar(){
+  let data = {
+    cliente: document.getElementById("cliente").value,
+    tipo: document.getElementById("tipo").value,
+    envase: document.getElementById("envase").value,
+    cantidad: document.getElementById("cantidad").value,
+    chofer: document.getElementById("chofer").value,
+    firma: canvas.toDataURL()
+  };
+
+  fetch("https://script.google.com/macros/s/AKfycbyfS33-RbQnkqNbt-VYF67qO7cJSEYj4kJ4cW4BvyWtWusAmI_28WLmvrwKaGIWqkze/exec", {
+    method:"POST",
+    headers: {"Content-Type":"application/json"},
+    body: JSON.stringify(data)
+  })
+  .then(()=>alert("Guardado"))
+}
+</script>
+
+</body>
+</html>
